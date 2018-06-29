@@ -168,6 +168,8 @@
 |![zb](https://user-images.githubusercontent.com/1294454/32859187-cd5214f0-ca5e-11e7-967d-96568e2e2bd1.jpg)                 | zb                 | [ZB](https://www.zb.com)                                                     | 1   | [API](https://www.zb.com/i/developer)                                                        | China                                   |
 
 
+
+
 # Custom Exchange API
 
 ## 命名格式
@@ -236,6 +238,8 @@
                     setattr(self, camelcase, partial)
                     setattr(self, underscore, partial)
 ```
+
+
 
 # Unified API
 
@@ -516,3 +520,76 @@ CCXT 规定的 一系列 统一接口
 ## Unified API 流程图
 
 ![Unified API](image/unified.png) 
+
+
+# 异常介绍
+## 异常列表
+```
++ BaseError
+|
++---+ ExchangeError
+|   |
+|   +---+ NotSupported
+|   |
+|   +---+ AuthenticationError
+|   |   |
+|   |   +---+ PermissionDenied
+|   |
+|   +---+ InsufficientFunds
+|   |
+|   +---+ InvalidAddress
+|   |
+|   +---+ InvalidOrder
+|       |
+|       +---+ OrderNotFound
+|
++---+ NetworkError (recoverable)
+    |
+    +---+ DDoSProtection
+    |
+    +---+ RequestTimeout
+    |
+    +---+ ExchangeNotAvailable
+    |
+    +---+ InvalidNonce
+```
+
+## ExchangeError
+* 抛出条件
+```
+交易所API接口返回json格式的错误信息
+```
+* 可能原因
+```
+    1、交易所关掉该API接口
+    2、货币对没找到
+    3、没给出API必须参数
+    4、传参格式不正确
+    5、交易所返回的内容不清楚
+```
+* 往下细分
+```
+    1、NotSupported: 交易所没用实现该 Unified API 接口
+    2、AuthenticationError: apiKey 和 secret 验证不通过 或者 nonce 验证不通过
+    3、PermissionDenied: 账户权限不够去调用接口
+    4、InsufficientFunds: 调用创建订单类方法时 发现账户余额不够
+    5、InvalidAddress: 当调用 fetchDepositAddress、createDepositAddress 或 withdraw，遇到一个不正确的 funding address 或者 funding address 比 .minFundingAddressLength (10 characters by default) 还要短
+    6、InvalidOrder: This exception is the base class for all exceptions related to the unified order API
+    7、OrderNotFound: 订单没找到
+```
+
+## NetworkError 
+* 抛出条件
+```
+发送请求至API接口时出现网络错误
+```
+
+* 往下细分
+```
+    1、DDoSProtection: 交易所限制用户发送请求频率，当返回时出现以下四个单词中的一个时也会抛出
+       a. cloudflare
+       b. incapsula
+       c. overload
+       d. ddos
+    2、RequestTimeout: 连接超时
+```
